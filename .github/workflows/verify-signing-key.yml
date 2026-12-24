@@ -1,5 +1,8 @@
 name: Verify signing certificate
-on: workflow_dispatch
+on:
+  push:
+    branches:
+      - build-4-individual-face-controls
 
 permissions:
   contents: read
