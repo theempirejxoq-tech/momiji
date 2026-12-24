@@ -423,4 +423,11 @@
     <string name="help_not_found_remote_play">Turn on Remote Play on the console: on a PS5 in Settings > System > Remote Play, on a PS4 in Settings > Remote Play Connection Settings.</string>
     <string name="help_not_found_ip">Still not found? Add the console by its IP address, which it shows in Settings > Network > Connection Status.</string>
     <string name="help_not_found_away">Away from home? Sign in to PlayStation Network in Settings > Play away from home.</string>
+    <string name="stream_edit_layout">Edit layout</string>
+    <string name="layout_editor_reset">Reset</string>
+    <string name="layout_editor_done">Done</string>
+    <string name="layout_editor_size">Control size</string>
+    <string name="layout_editor_opacity">Opacity</string>
+    <string name="layout_editor_hide">Hide</string>
+    <string name="layout_editor_show">Show</string>
 </resources>

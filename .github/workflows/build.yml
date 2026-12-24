@@ -10,9 +10,6 @@ jobs:
       - name: Get the libraries the app needs
         run: git submodule update --init --recursive third-party android/app/src/main/cpp/oboe
 
-      - name: Apply the layout editor patch
-        run: git apply momiji-layout-editor.patch
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

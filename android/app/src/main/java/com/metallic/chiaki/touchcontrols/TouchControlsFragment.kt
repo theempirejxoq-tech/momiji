@@ -40,12 +40,88 @@ abstract class TouchControlsFragment : Fragment()
 
 	/** A double tap beside the controls */
 	var onBackgroundDoubleTap: (() -> Unit)? = null
+
+	abstract fun startLayoutEditing()
+	abstract fun stopLayoutEditing()
 }
 
 class DefaultTouchControlsFragment : TouchControlsFragment()
 {
 	private var _binding: FragmentControlsBinding? = null
 	private val binding get() = _binding!!
+
+	private lateinit var layoutStore: ControlLayoutStore
+	private val placements = mutableMapOf<String, ControlPlacement>()
+	private var editor: LayoutEditorView? = null
+
+	/** The keys are saved with the layout, so they must not change */
+	private val movableControls get() = mapOf(
+		"dpad" to binding.dpadView,
+		"cross" to binding.crossButtonView,
+		"circle" to binding.moonButtonView,
+		"triangle" to binding.pyramidButtonView,
+		"square" to binding.boxButtonView,
+		"left_stick" to binding.leftAnalogStickView,
+		"right_stick" to binding.rightAnalogStickView,
+		"touchpad" to binding.touchpadView,
+		"l1" to binding.l1ButtonView,
+		"l2" to binding.l2ButtonView,
+		"l3" to binding.l3ButtonView,
+		"r1" to binding.r1ButtonView,
+		"r2" to binding.r2ButtonView,
+		"r3" to binding.r3ButtonView,
+		"share" to binding.shareButtonView,
+		"options" to binding.optionsButtonView,
+		"ps" to binding.psButtonView)
+
+	private fun applyPlacement(key: String, placement: ControlPlacement)
+	{
+		val view = movableControls[key] ?: return
+		val root = binding.root
+		view.translationX = placement.dx * root.width
+		view.translationY = placement.dy * root.height
+		if(view is AnalogStickView)
+			view.sizeScale = placement.scale
+		else
+		{
+			// Resize around what is drawn, which the padding can put off center
+			view.pivotX = view.paddingLeft + (view.width - view.paddingLeft - view.paddingRight) * 0.5f
+			view.pivotY = view.paddingTop + (view.height - view.paddingTop - view.paddingBottom) * 0.5f
+			view.scaleX = placement.scale
+			view.scaleY = placement.scale
+		}
+		// Hidden controls take no touches, but stay faintly visible while editing to bring them back
+		val editing = editor != null
+		view.alpha = if(placement.hidden) 0.25f else placement.opacity
+		view.visibility = if(placement.hidden && !editing) View.INVISIBLE else View.VISIBLE
+	}
+
+	private fun applyLayout() = placements.forEach { (key, placement) -> applyPlacement(key, placement) }
+
+	override fun startLayoutEditing()
+	{
+		if(editor != null || _binding == null)
+			return
+		val view = LayoutEditorView(requireContext(), movableControls, placements, this::applyPlacement, this::stopLayoutEditing)
+		editor = view
+		binding.root.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+		applyLayout()
+	}
+
+	override fun stopLayoutEditing()
+	{
+		val view = editor ?: return
+		editor = null
+		binding.root.removeView(view)
+		applyLayout()
+		layoutStore.save(placements)
+	}
+
+	override fun onDestroyView()
+	{
+		editor = null
+		super.onDestroyView()
+	}
 
 	override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
 		FragmentControlsBinding.inflate(inflater, container, false).let {
@@ -59,6 +135,11 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?)
 	{
 		super.onViewCreated(view, savedInstanceState)
+		layoutStore = ControlLayoutStore(view.context)
+		movableControls.keys.forEach { placements[it] = layoutStore.load(it) }
+		// Offsets depend on the screen size, which changes with rotation and split screen
+		binding.root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyLayout() }
+
 		binding.controlsBackgroundView.onDoubleTap = { onBackgroundDoubleTap?.invoke() }
 		binding.dpadView.stateChangeCallback = this::dpadStateChanged
 		binding.crossButtonView.buttonPressedCallback = buttonStateChanged(ControllerState.BUTTON_CROSS)

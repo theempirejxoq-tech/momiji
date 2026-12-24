@@ -132,6 +132,12 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
 			if(!isInPictureInPictureMode)
 				showOverlay()
 		}
+		binding.editLayoutButton.setOnClickListener {
+			viewModel.setOnScreenControlsEnabled(true)
+			// Closes the overlay, which would otherwise cover the controls
+			toggleOverlay()
+			(supportFragmentManager.findFragmentById(R.id.controlsFragment) as? TouchControlsFragment)?.startLayoutEditing()
+		}
 		binding.statsSwitch.isChecked = Preferences(this).streamStatsEnabled
 		binding.statsSwitch.setOnCheckedChangeListener { _, isChecked ->
 			setStatsVisible(isChecked)
@@ -564,6 +570,8 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
 	{
 		super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
 		Log.i(TAG, "Picture-in-picture: $isInPictureInPictureMode")
+		if(isInPictureInPictureMode)
+			(supportFragmentManager.findFragmentById(R.id.controlsFragment) as? TouchControlsFragment)?.stopLayoutEditing()
 		updateSecondScreen()
 		// Closing the small window stops the activity first
 		if(!isInPictureInPictureMode && lifecycle.currentState == Lifecycle.State.CREATED)

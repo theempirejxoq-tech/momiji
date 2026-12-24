@@ -18,8 +18,19 @@ class AnalogStickView @JvmOverloads constructor(
 	context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr)
 {
-	val radius: Float
-	private val handleRadius: Float
+	private val baseRadius: Float
+	private val baseHandleRadius: Float
+
+	/** The size of the stick itself; the area that takes the thumb is the view */
+	var sizeScale = 1f
+		set(value)
+		{
+			field = value
+			invalidate()
+		}
+
+	val radius get() = baseRadius * sizeScale
+	private val handleRadius get() = baseHandleRadius * sizeScale
 	private val drawableBase: Drawable?
 	private val drawableHandle: Drawable?
 
@@ -48,8 +59,8 @@ class AnalogStickView @JvmOverloads constructor(
 	init
 	{
 		context.theme.obtainStyledAttributes(attrs, R.styleable.AnalogStickView, 0, 0).apply {
-			radius = getDimension(R.styleable.AnalogStickView_radius, 0f)
-			handleRadius = getDimension(R.styleable.AnalogStickView_handleRadius, 0f)
+			baseRadius = getDimension(R.styleable.AnalogStickView_radius, 0f)
+			baseHandleRadius = getDimension(R.styleable.AnalogStickView_handleRadius, 0f)
 			drawableBase = getDrawable(R.styleable.AnalogStickView_drawableBase)
 			drawableHandle = getDrawable(R.styleable.AnalogStickView_drawableHandle)
 			recycle()

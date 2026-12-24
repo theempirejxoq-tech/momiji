@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: LicenseRef-AGPL-3.0-only-OpenSSL
+
+package com.metallic.chiaki.touchcontrols
+
+import android.content.Context
+
+/** Offsets are fractions of the screen size, so a layout carries over to other sizes */
+data class ControlPlacement(val dx: Float = 0f, val dy: Float = 0f, val scale: Float = 1f, val opacity: Float = 1f, val hidden: Boolean = false)
+
+class ControlLayoutStore(context: Context)
+{
+	private val preferences = context.getSharedPreferences("touch_control_layout", Context.MODE_PRIVATE)
+
+	fun load(key: String) = ControlPlacement(
+		preferences.getFloat("$key.dx", 0f),
+		preferences.getFloat("$key.dy", 0f),
+		preferences.getFloat("$key.scale", 1f),
+		preferences.getFloat("$key.opacity", 1f),
+		preferences.getBoolean("$key.hidden", false))
+
+	fun save(placements: Map<String, ControlPlacement>)
+	{
+		val editor = preferences.edit().clear()
+		placements.forEach { (key, p) ->
+			editor.putFloat("$key.dx", p.dx).putFloat("$key.dy", p.dy).putFloat("$key.scale", p.scale)
+			editor.putFloat("$key.opacity", p.opacity).putBoolean("$key.hidden", p.hidden)
+		}
+		editor.apply()
+	}
+}

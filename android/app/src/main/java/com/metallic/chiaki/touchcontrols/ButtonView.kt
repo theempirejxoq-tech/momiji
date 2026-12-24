@@ -4,6 +4,7 @@ package com.metallic.chiaki.touchcontrols
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Matrix
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.util.Log
@@ -63,15 +64,27 @@ class ButtonView @JvmOverloads constructor(
 	 */
 	private fun bestFittingTouchView(x: Float, y: Float): View
 	{
-		val loc = locationOnScreen + Vector(x, y)
+		// Compare in the parent's coordinates, which account for buttons having been moved or resized
+		val point = floatArrayOf(x, y)
+		matrix.mapPoints(point)
+		val touch = Vector(point[0] + left, point[1] + top)
 		return (parent as? ViewGroup)?.children?.filter {
-			it is ButtonView
-		}?.filter {
-			val pos = it.locationOnScreen
-			loc.x >= pos.x && loc.x < pos.x + it.width && loc.y >= pos.y && loc.y < pos.y + it.height
-		}?.sortedBy {
-			(loc - (it.locationOnScreen + Vector(it.width.toFloat(), it.height.toFloat()) * 0.5f)).lengthSq
-		}?.firstOrNull() ?: this
+			it is ButtonView && it.visibility == View.VISIBLE && it.containsInParent(touch)
+		}?.minByOrNull {
+			val center = floatArrayOf(it.width * 0.5f, it.height * 0.5f)
+			it.matrix.mapPoints(center)
+			(touch - Vector(center[0] + it.left, center[1] + it.top)).lengthSq
+		} ?: this
+	}
+
+	private fun View.containsInParent(position: Vector): Boolean
+	{
+		val inverse = Matrix()
+		if(!matrix.invert(inverse))
+			return false
+		val point = floatArrayOf(position.x - left, position.y - top)
+		inverse.mapPoints(point)
+		return point[0] >= 0 && point[0] < width && point[1] >= 0 && point[1] < height
 	}
 
 	/**

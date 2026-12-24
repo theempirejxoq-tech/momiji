@@ -381,4 +381,11 @@
     <string name="help_not_found_remote_play">فعّل اللعب عن بُعد على جهاز الألعاب: على PS5 من الإعدادات ← النظام ← اللعب عن بُعد، وعلى PS4 من الإعدادات ← إعدادات اتصال اللعب عن بُعد.</string>
     <string name="help_not_found_ip">ألم يظهر بعد؟ أضف جهاز الألعاب بعنوان IP الخاص به، الذي يظهر على جهاز الألعاب في الإعدادات ← الشبكة ← حالة الاتصال.</string>
     <string name="help_not_found_away">خارج المنزل؟ سجّل الدخول إلى PlayStation Network من الإعدادات ← اللعب خارج المنزل.</string>
+    <string name="stream_edit_layout">تعديل التخطيط</string>
+    <string name="layout_editor_reset">إعادة ضبط</string>
+    <string name="layout_editor_done">تم</string>
+    <string name="layout_editor_size">حجم الزر</string>
+    <string name="layout_editor_opacity">الشفافية</string>
+    <string name="layout_editor_hide">إخفاء</string>
+    <string name="layout_editor_show">إظهار</string>
 </resources>
