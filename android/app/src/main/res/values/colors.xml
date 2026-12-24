@@ -34,8 +34,8 @@
     <color name="md_inverse_primary">#23559C</color>
 
     <!-- Console states -->
-    <color name="state_ready">#8BD88F</color>
-    <color name="state_standby">#6CA5F4</color>
+    <color name="state_ready">#1C6AD7</color>
+    <color name="state_standby">#F4C06C</color>
     <color name="state_unknown">#8691A0</color>
 
     <color name="accent">@color/md_primary</color>
