@@ -45,7 +45,7 @@ jobs:
                       try {
                           KeyStore candidate = KeyStore.getInstance(type);
                           try (InputStream input = Files.newInputStream(Path.of(args[0]))) {
-                              candidate.load(input, null);
+                              candidate.load(input, "android".toCharArray());
                           }
                           store = candidate;
                           format = type;
@@ -93,7 +93,7 @@ jobs:
 
           format="$(sed -n 's/^FORMAT=//p' "$RUNNER_TEMP/keystore-metadata.txt")"
           if keytool -list -storetype "$format" -keystore "$RUNNER_TEMP/signing.keystore" \
-              -storepass "" > "$RUNNER_TEMP/keytool-list.txt" 2>/dev/null; then
+              -storepass android > "$RUNNER_TEMP/keytool-list.txt" 2>/dev/null; then
             echo "KEYTOOL_METADATA_LISTING:"
             awk '/^Keystore type:/ || /^Your keystore contains/ ||
               /, (PrivateKeyEntry|trustedCertEntry|SecretKeyEntry),?$/ ||
