@@ -106,6 +106,9 @@ class TouchpadView @JvmOverloads constructor(
 
 	override fun onTouchEvent(event: MotionEvent): Boolean
 	{
+		// Deliver moves as they come in, instead of holding them for the next screen refresh
+		if(event.actionMasked == MotionEvent.ACTION_DOWN)
+			requestUnbufferedDispatch(event)
 		when(event.actionMasked)
 		{
 			MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
