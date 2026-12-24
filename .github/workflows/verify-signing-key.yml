@@ -1,0 +1,67 @@
+name: Verify signing certificate
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Decode signing keystore
+        env:
+          SIGNING_KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SIGNING_KEYSTORE" ]]; then
+            echo "::error::SIGNING_KEYSTORE is not configured"
+            exit 1
+          fi
+
+          umask 077
+          printf '%s' "$SIGNING_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/signing.keystore"
+          test -s "$RUNNER_TEMP/signing.keystore"
+
+      - name: Verify signing certificate fingerprint
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/ExportSigningCertificate.java" <<'JAVA'
+          import java.io.InputStream;
+          import java.nio.file.Files;
+          import java.nio.file.Path;
+          import java.security.KeyStore;
+          import java.security.cert.Certificate;
+
+          public class ExportSigningCertificate {
+              public static void main(String[] args) throws Exception {
+                  KeyStore store = KeyStore.getInstance("JKS");
+                  try (InputStream input = Files.newInputStream(Path.of(args[0]))) {
+                      store.load(input, null);
+                  }
+                  String alias = "androiddebugkey";
+                  if (!store.isKeyEntry(alias)) {
+                      throw new IllegalStateException("Expected signing key alias is missing");
+                  }
+                  Certificate certificate = store.getCertificate(alias);
+                  if (certificate == null) {
+                      throw new IllegalStateException("Signing certificate is missing");
+                  }
+                  Files.write(Path.of(args[1]), certificate.getEncoded());
+              }
+          }
+          JAVA
+
+          javac "$RUNNER_TEMP/ExportSigningCertificate.java"
+          java -cp "$RUNNER_TEMP" ExportSigningCertificate \
+            "$RUNNER_TEMP/signing.keystore" "$RUNNER_TEMP/signing-cert.der"
+          keytool -printcert -file "$RUNNER_TEMP/signing-cert.der" > "$RUNNER_TEMP/certificate.txt"
+
+          actual="$(awk -F': ' '/SHA256:/{gsub(/:/, "", $2); print tolower($2); exit}' \
+            "$RUNNER_TEMP/certificate.txt")"
+          expected="1c998597ef5f80b996e4d84ee24eb96054df1c7c28832e6370f200ceac39db67"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::Signing certificate fingerprint does not match the expected certificate"
+            exit 1
+          fi
+
+          echo "::notice::Signing certificate fingerprint matches the expected certificate"
