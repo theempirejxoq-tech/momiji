@@ -40,6 +40,9 @@ class LayoutEditorView(
         private const val SCALE_STEPS = 30
         private const val OPACITY_MIN = 0.1f
         private const val OPACITY_STEPS = 18
+        private const val SENSITIVITY_MIN = 0.5f
+        private const val SENSITIVITY_MAX = 2.0f
+        private const val SENSITIVITY_STEPS = 30
         private const val ROTATION_STEP = 15
         private const val ROTATION_STEPS = 360 / ROTATION_STEP
     }
@@ -83,6 +86,21 @@ class LayoutEditorView(
     private val rotationBar = slider(ROTATION_STEPS, R.string.layout_editor_rotation) { progress ->
         val key = selected ?: return@slider
         update(key, placement(key).copy(rotation = (progress * ROTATION_STEP - 180).toFloat()))
+    }
+
+    /** Each stick has its own */
+    private val sensitivityBar = slider(SENSITIVITY_STEPS, R.string.layout_editor_sensitivity) { progress ->
+        val key = selected ?: return@slider
+        val sensitivity = SENSITIVITY_MIN + (SENSITIVITY_MAX - SENSITIVITY_MIN) * progress / SENSITIVITY_STEPS
+        update(key, placement(key).copy(sensitivity = sensitivity))
+        showSensitivity(sensitivity)
+    }
+    private val sensitivityLabel = TextView(context).apply { setTextColor(Color.WHITE) }
+    private var rotationRow: View? = null
+    private var sensitivityRow: View? = null
+
+    private fun showSensitivity(value: Float) {
+        sensitivityLabel.text = context.getString(R.string.layout_editor_sensitivity_value, Math.round(value * 100))
     }
 
     private val hideButton = Button(context).apply {
@@ -147,7 +165,12 @@ class LayoutEditorView(
         panel.addView(fixedSticksCheckBox)
         panel.addView(labelledRow(R.string.layout_editor_size, sizeBar))
         panel.addView(labelledRow(R.string.layout_editor_opacity, opacityBar))
-        panel.addView(labelledRow(R.string.layout_editor_rotation, rotationBar))
+        // Rotation and sensitivity share a place, so the panel still fits a phone held sideways
+        rotationRow = labelledRow(R.string.layout_editor_rotation, rotationBar).also { panel.addView(it) }
+        sensitivityRow = row().apply {
+            addView(sensitivityLabel, LinearLayout.LayoutParams((90 * density).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT))
+            addView(sensitivityBar, LinearLayout.LayoutParams((180 * density).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT))
+        }.also { panel.addView(it) }
 
         panel.addView(row().apply {
             addView(hideButton)
@@ -184,6 +207,11 @@ class LayoutEditorView(
         opacityBar.progress = Math.round((current.opacity - OPACITY_MIN) / (1f - OPACITY_MIN) * OPACITY_STEPS)
         rotationBar.progress = (Math.round(current.rotation) + 180) / ROTATION_STEP
         rotationBar.isEnabled = key != null && controls[key] !is AnalogStickView
+        val isStick = controls[key] is AnalogStickView
+        rotationRow?.visibility = if(isStick) View.GONE else View.VISIBLE
+        sensitivityRow?.visibility = if(isStick) View.VISIBLE else View.GONE
+        sensitivityBar.progress = Math.round((current.sensitivity - SENSITIVITY_MIN) / (SENSITIVITY_MAX - SENSITIVITY_MIN) * SENSITIVITY_STEPS)
+        showSensitivity(current.sensitivity)
         hideButton.isEnabled = key != null
         hideButton.setText(if(current.hidden) R.string.layout_editor_show else R.string.layout_editor_hide)
 

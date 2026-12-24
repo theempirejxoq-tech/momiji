@@ -41,6 +41,9 @@ class AnalogStickView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** Above 1, full tilt takes less thumb movement; below 1, more */
+    var sensitivity = 1f
+
     val radius get() = baseRadius * sizeScale
     private val handleRadius get() = baseHandleRadius * sizeScale
     private val drawableBase: Drawable?
@@ -130,7 +133,7 @@ class AnalogStickView @JvmOverloads constructor(
         val length = dir.length
         if(length > 0)
         {
-            val strength = if(length > radius) 1.0f else length / radius
+            val strength = (length * sensitivity / radius).coerceAtMost(1.0f)
             val dirNormalized = dir / length
             handlePosition = dirNormalized * strength
             val dirBoxNormalized =

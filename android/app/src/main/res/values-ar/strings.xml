@@ -389,4 +389,6 @@
     <string name="layout_editor_hide">إخفاء</string>
     <string name="layout_editor_show">إظهار</string>
     <string name="layout_editor_rotation">التدوير</string>
+    <string name="layout_editor_sensitivity">الحساسية</string>
+    <string name="layout_editor_sensitivity_value">الحساسية %1$d%%</string>
 </resources>

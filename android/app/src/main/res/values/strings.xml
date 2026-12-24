@@ -432,4 +432,6 @@
     <string name="layout_editor_show">Show</string>
     <string name="layout_editor_rotation">Rotation</string>
     <string name="layout_editor_fixed_sticks">Fixed analog sticks</string>
+    <string name="layout_editor_sensitivity">Sensitivity</string>
+    <string name="layout_editor_sensitivity_value">Sens. %1$d%%</string>
 </resources>

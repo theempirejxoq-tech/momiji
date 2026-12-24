@@ -92,7 +92,10 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
         view.translationY = placement.dy * root.height
 
         if(view is AnalogStickView)
+        {
             view.sizeScale = placement.scale
+            view.sensitivity = placement.sensitivity
+        }
         else
         {
             view.pivotX = view.paddingLeft + (view.width - view.paddingLeft - view.paddingRight) * 0.5f
