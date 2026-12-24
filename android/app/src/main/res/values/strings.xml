@@ -430,4 +430,5 @@
     <string name="layout_editor_opacity">Opacity</string>
     <string name="layout_editor_hide">Hide</string>
     <string name="layout_editor_show">Show</string>
+    <string name="layout_editor_rotation">Rotation</string>
 </resources>

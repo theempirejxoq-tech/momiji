@@ -36,6 +36,8 @@ class LayoutEditorView(
 		private const val SCALE_STEPS = 30
 		private const val OPACITY_MIN = 0.1f
 		private const val OPACITY_STEPS = 18
+		private const val ROTATION_STEP = 15
+		private const val ROTATION_STEPS = 360 / ROTATION_STEP
 	}
 
 	private val density = resources.displayMetrics.density
@@ -60,6 +62,12 @@ class LayoutEditorView(
 	private val opacityBar = slider(OPACITY_STEPS, R.string.layout_editor_opacity) { progress ->
 		val opacity = OPACITY_MIN + (1f - OPACITY_MIN) * progress / OPACITY_STEPS
 		(selected?.let { listOf(it) } ?: controls.keys).forEach { update(it, placement(it).copy(opacity = opacity)) }
+	}
+
+	/** Not for the sticks, whose directions follow the screen */
+	private val rotationBar = slider(ROTATION_STEPS, R.string.layout_editor_rotation) { progress ->
+		val key = selected ?: return@slider
+		update(key, placement(key).copy(rotation = (progress * ROTATION_STEP - 180).toFloat()))
 	}
 
 	private val hideButton = Button(context).apply {
@@ -124,6 +132,7 @@ class LayoutEditorView(
 		})
 		panel.addView(labelledRow(R.string.layout_editor_size, sizeBar))
 		panel.addView(labelledRow(R.string.layout_editor_opacity, opacityBar))
+		panel.addView(labelledRow(R.string.layout_editor_rotation, rotationBar))
 		panel.addView(row().apply {
 			addView(hideButton)
 			addView(Button(context).apply {
@@ -158,6 +167,8 @@ class LayoutEditorView(
 		val current = key?.let { placement(it) } ?: ControlPlacement()
 		sizeBar.progress = Math.round((current.scale - SCALE_MIN) / (SCALE_MAX - SCALE_MIN) * SCALE_STEPS)
 		opacityBar.progress = Math.round((current.opacity - OPACITY_MIN) / (1f - OPACITY_MIN) * OPACITY_STEPS)
+		rotationBar.progress = (Math.round(current.rotation) + 180) / ROTATION_STEP
+		rotationBar.isEnabled = key != null && controls[key] !is AnalogStickView
 		hideButton.isEnabled = key != null
 		hideButton.setText(if(current.hidden) R.string.layout_editor_show else R.string.layout_editor_hide)
 		selectionButtons.forEach { (buttonKey, button) ->

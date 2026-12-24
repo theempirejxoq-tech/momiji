@@ -388,4 +388,5 @@
     <string name="layout_editor_opacity">الشفافية</string>
     <string name="layout_editor_hide">إخفاء</string>
     <string name="layout_editor_show">إظهار</string>
+    <string name="layout_editor_rotation">التدوير</string>
 </resources>

@@ -89,6 +89,7 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 			view.pivotY = view.paddingTop + (view.height - view.paddingTop - view.paddingBottom) * 0.5f
 			view.scaleX = placement.scale
 			view.scaleY = placement.scale
+			view.rotation = placement.rotation
 		}
 		// Hidden controls take no touches, but stay faintly visible while editing to bring them back
 		val editing = editor != null
