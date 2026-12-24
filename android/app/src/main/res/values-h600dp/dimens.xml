@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="console_art_height">136dp</dimen>
-    <dimen name="console_image_height">64dp</dimen>
-    <dimen name="console_image_offset">16dp</dimen>
+    <dimen name="console_art_height">220dp</dimen>
+    <dimen name="console_image_height">180dp</dimen>
+    <dimen name="console_image_offset">0dp</dimen>
 </resources>
