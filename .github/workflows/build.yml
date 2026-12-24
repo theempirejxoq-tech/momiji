@@ -1,5 +1,11 @@
 name: Build APK
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      include_updates:
+        description: Include Momiji's latest updates
+        type: boolean
+        default: true
 
 jobs:
   build:
@@ -10,6 +16,7 @@ jobs:
           fetch-depth: 0
 
       - name: Add Momiji's latest updates
+        if: inputs.include_updates
         run: |
           git config user.name build
           git config user.email build@localhost
