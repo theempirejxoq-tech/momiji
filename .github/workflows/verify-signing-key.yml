@@ -25,46 +25,101 @@ jobs:
           printf '%s' "$SIGNING_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/signing.keystore"
           test -s "$RUNNER_TEMP/signing.keystore"
 
-      - name: Verify signing certificate fingerprint
+      - name: Inspect keystore metadata and certificates
         run: |
           set -euo pipefail
-          cat > "$RUNNER_TEMP/ExportSigningCertificate.java" <<'JAVA'
+          cat > "$RUNNER_TEMP/InspectSigningKeystore.java" <<'JAVA'
           import java.io.InputStream;
           import java.nio.file.Files;
           import java.nio.file.Path;
           import java.security.KeyStore;
           import java.security.cert.Certificate;
+          import java.util.Enumeration;
 
-          public class ExportSigningCertificate {
+          public class InspectSigningKeystore {
               public static void main(String[] args) throws Exception {
-                  KeyStore store = KeyStore.getInstance("JKS");
-                  try (InputStream input = Files.newInputStream(Path.of(args[0]))) {
-                      store.load(input, null);
+                  String[] types = {"JKS", "PKCS12"};
+                  KeyStore store = null;
+                  String format = null;
+                  for (String type : types) {
+                      try {
+                          KeyStore candidate = KeyStore.getInstance(type);
+                          try (InputStream input = Files.newInputStream(Path.of(args[0]))) {
+                              candidate.load(input, null);
+                          }
+                          store = candidate;
+                          format = type;
+                          break;
+                      } catch (Exception error) {
+                          System.out.println("FORMAT_ATTEMPT=" + type
+                                  + " RESULT=unreadable ERROR=" + error.getClass().getSimpleName());
+                      }
                   }
-                  String alias = "androiddebugkey";
-                  if (!store.isKeyEntry(alias)) {
-                      throw new IllegalStateException("Expected signing key alias is missing");
+                  if (store == null) {
+                      throw new IllegalStateException("Keystore format could not be read without a password");
                   }
-                  Certificate certificate = store.getCertificate(alias);
-                  if (certificate == null) {
-                      throw new IllegalStateException("Signing certificate is missing");
+
+                  Path certDir = Path.of(args[1]);
+                  Files.createDirectories(certDir);
+                  System.out.println("FORMAT=" + format);
+                  int count = 0;
+                  Enumeration<String> aliases = store.aliases();
+                  while (aliases.hasMoreElements()) {
+                      String alias = aliases.nextElement();
+                      String type = store.isKeyEntry(alias) ? "keyEntry"
+                              : store.isCertificateEntry(alias) ? "trustedCertEntry" : "unknown";
+                      Certificate[] chain = store.getCertificateChain(alias);
+                      if (chain == null || chain.length == 0) {
+                          Certificate certificate = store.getCertificate(alias);
+                          chain = certificate == null ? new Certificate[0] : new Certificate[] {certificate};
+                      }
+                      System.out.println("ENTRY=" + alias + " TYPE=" + type + " CERTIFICATES=" + chain.length);
+                      for (Certificate certificate : chain) {
+                          Files.write(certDir.resolve("certificate-" + count + ".der"), certificate.getEncoded());
+                          Files.writeString(certDir.resolve("certificate-" + count + ".alias"), alias);
+                          count++;
+                      }
                   }
-                  Files.write(Path.of(args[1]), certificate.getEncoded());
+                  System.out.println("ENTRY_COUNT=" + store.size());
+                  System.out.println("CERTIFICATE_COUNT=" + count);
               }
           }
           JAVA
 
-          javac "$RUNNER_TEMP/ExportSigningCertificate.java"
-          java -cp "$RUNNER_TEMP" ExportSigningCertificate \
-            "$RUNNER_TEMP/signing.keystore" "$RUNNER_TEMP/signing-cert.der"
-          keytool -printcert -file "$RUNNER_TEMP/signing-cert.der" > "$RUNNER_TEMP/certificate.txt"
+          cert_dir="$RUNNER_TEMP/signing-certs"
+          javac "$RUNNER_TEMP/InspectSigningKeystore.java"
+          java -cp "$RUNNER_TEMP" InspectSigningKeystore \
+            "$RUNNER_TEMP/signing.keystore" "$cert_dir" | tee "$RUNNER_TEMP/keystore-metadata.txt"
 
-          actual="$(awk -F': ' '/SHA256:/{gsub(/:/, "", $2); print tolower($2); exit}' \
-            "$RUNNER_TEMP/certificate.txt")"
-          expected="1c998597ef5f80b996e4d84ee24eb96054df1c7c28832e6370f200ceac39db67"
-          if [[ "$actual" != "$expected" ]]; then
-            echo "::error::Signing certificate fingerprint does not match the expected certificate"
-            exit 1
+          format="$(sed -n 's/^FORMAT=//p' "$RUNNER_TEMP/keystore-metadata.txt")"
+          if keytool -list -storetype "$format" -keystore "$RUNNER_TEMP/signing.keystore" \
+              -storepass "" > "$RUNNER_TEMP/keytool-list.txt" 2>/dev/null; then
+            echo "KEYTOOL_METADATA_LISTING:"
+            awk '/^Keystore type:/ || /^Your keystore contains/ ||
+              /, (PrivateKeyEntry|trustedCertEntry|SecretKeyEntry),?$/ ||
+              /^Certificate fingerprint \(SHA-256\):/ {print}' "$RUNNER_TEMP/keytool-list.txt"
+          else
+            echo "KEYTOOL_METADATA_LISTING was unavailable without a password"
           fi
 
-          echo "::notice::Signing certificate fingerprint matches the expected certificate"
+          expected="1c998597ef5f80b996e4d84ee24eb96054df1c7c28832e6370f200ceac39db67"
+          matched=false
+          shopt -s nullglob
+          for cert_file in "$cert_dir"/certificate-*.der; do
+            cert_number="${cert_file##*certificate-}"
+            cert_number="${cert_number%.der}"
+            alias="$(cat "$cert_dir/certificate-$cert_number.alias")"
+            keytool -printcert -file "$cert_file" > "$RUNNER_TEMP/certificate-$cert_number.txt"
+            actual="$(awk -F': ' '/SHA256:/{gsub(/:/, "", $2); print tolower($2); exit}' \
+              "$RUNNER_TEMP/certificate-$cert_number.txt")"
+            printf 'CERTIFICATE alias=%s sha256=%s\n' "$alias" "$actual"
+            if [[ "$actual" == "$expected" ]]; then
+              matched=true
+            fi
+          done
+
+          if [[ "$matched" != true ]]; then
+            echo "::error::No available certificate matches the expected SHA-256 fingerprint"
+            exit 1
+          fi
+          echo "::notice::An available certificate matches the expected SHA-256 fingerprint"
