@@ -1,7 +1,8 @@
+
 <resources>
     <string name="app_name" translatable="false">Momiji Custom</string>
     <string name="title_settings">Settings</string>
-    <string name="alert_message_standby_wakeup">The console is in rest mode. Wake it up and connect as soon as it\'s ready, instead of connecting right away?</string>
+    <string name="alert_message_standby_wakeup">The console is in rest mode. Wake it up and connect as soon as it's ready, instead of connecting right away?</string>
     <string name="alert_message_session_create_error">Failed to create Session: %s</string>
     <string name="alert_message_login_pin_request">Login PIN:</string>
     <string name="alert_message_login_pin_request_incorrect">Entered PIN was incorrect!\nLogin PIN:</string>
@@ -17,7 +18,7 @@
     <string name="stream_menu_title_battery">Stream · controller %d%%</string>
     <string name="stream_menu_title_battery_charging">Stream · controller charging, %d%%</string>
     <string name="controller_battery_low">Controller battery low: %d%%</string>
-    <string name="stream_cant_display">The console doesn\'t allow streaming what it shows right now, the picture comes back when it\'s over</string>
+    <string name="stream_cant_display">The console doesn't allow streaming what it shows right now, the picture comes back when it's over</string>
     <string name="action_stream_menu_resume">Resume</string>
     <string name="stream_overlay_hint">Double-tap the screen for the on-screen controls and the picture size</string>
     <string name="stream_stats_toggle">Statistics</string>
@@ -29,8 +30,8 @@
     <string name="stream_stats_video">%1$d×%2$d · %3$.0f fps</string>
     <string name="stream_stats_video_shown">%1$d×%2$d · %3$.0f fps, %4$.0f shown</string>
     <string name="stream_stats_upscaled">Upscaled to %1$d×%2$d with super resolution</string>
-    <string name="stream_stats_upscaling_not_needed">Super resolution not needed: the screen isn\'t bigger than the stream</string>
-    <string name="stream_stats_upscaling_unsupported">Super resolution doesn\'t work on this device</string>
+    <string name="stream_stats_upscaling_not_needed">Super resolution not needed: the screen isn't bigger than the stream</string>
+    <string name="stream_stats_upscaling_unsupported">Super resolution doesn't work on this device</string>
     <string name="stream_stats_network">%1$.1f Mbit/s · %2$.1f%% lost · ping %3$.0f ms when connecting</string>
     <string name="stream_stats_decode">Decoding %1$.1f ms, at most %2$.1f ms</string>
     <string name="stream_stats_timing">Frames up to %1$.0f ms apart · audio buffer %2$.0f ms</string>
@@ -64,20 +65,20 @@
     <string name="action_register_summary">Link a PS4 or PS5 with the PIN from its Remote Play settings</string>
     <string name="action_add_console">Add console</string>
     <string name="action_add_manual">Add by IP address</string>
-    <string name="action_add_manual_summary">For a console that isn\'t found automatically</string>
+    <string name="action_add_manual_summary">For a console that isn't found automatically</string>
     <string name="regist_pin_instructions_ps4_before">On your PS4, go to</string>
     <string name="regist_pin_instructions_ps4_navigation">Settings → Remote Play Connection Settings → Add Device</string>
     <string name="regist_pin_instructions_ps5_before">On your PS5, go to</string>
     <string name="regist_pin_instructions_ps5_navigation">Settings → System → Remote Play → Link Device</string>
     <string name="regist_pin_instructions_after">and enter the 8-digit code shown there.</string>
     <string name="regist_running_title">Registering…</string>
-    <string name="regist_running_info">Keep the code on your console\'s screen until this finishes.</string>
+    <string name="regist_running_info">Keep the code on your console's screen until this finishes.</string>
     <string name="regist_success_title">Your console is registered</string>
     <string name="regist_success_title_named">%s is registered</string>
-    <string name="regist_success_info">You can now play on it from Momiji whenever it\'s on or in rest mode.</string>
-    <string name="regist_failed_title">Registration didn\'t work</string>
-    <string name="regist_failed_info">Make sure the code on your console hasn\'t expired and that this device is on the same network as the console. Then try again.</string>
-    <string name="regist_again_failed_info">Make sure the code comes from the profile you want to play as and hasn\'t expired, and that this device is on the same network as the console. Then try again. Until then, Momiji keeps playing as the earlier account.</string>
+    <string name="regist_success_info">You can now play on it from Momiji whenever it's on or in rest mode.</string>
+    <string name="regist_failed_title">Registration didn't work</string>
+    <string name="regist_failed_info">Make sure the code on your console hasn't expired and that this device is on the same network as the console. Then try again.</string>
+    <string name="regist_again_failed_info">Make sure the code comes from the profile you want to play as and hasn't expired, and that this device is on the same network as the console. Then try again. Until then, Momiji keeps playing as the earlier account.</string>
     <string name="action_start_playing">Start playing</string>
     <string name="action_done">Done</string>
     <string name="action_show_details">Show details</string>
@@ -85,7 +86,7 @@
     <string name="title_regist">Register a console</string>
     <string name="regist_subtitle">Link Momiji to your console in three steps.</string>
     <string name="title_regist_again">Change PSN account</string>
-    <string name="regist_again_subtitle">Register %s again with the account you want to play as. On the console, switch to that account\'s profile first: the code in step 3 has to come from it.</string>
+    <string name="regist_again_subtitle">Register %s again with the account you want to play as. On the console, switch to that account's profile first: the code in step 3 has to come from it.</string>
     <string name="regist_step_console">Your console</string>
     <string name="regist_step_account">Your PlayStation account</string>
     <string name="regist_step_pin">Link code</string>
@@ -104,23 +105,23 @@
     <string name="psn_sign_in_info">Momiji only reads your Account ID and keeps nothing else.</string>
     <string name="title_psn_sign_in">PlayStation Network sign-in</string>
     <string name="psn_sign_in_fetching">Getting your Account ID…</string>
-    <string name="psn_sign_in_failed">Couldn\'t get your Account ID</string>
-    <string name="psn_sign_in_no_code">Sony didn\'t return a sign-in code.</string>
+    <string name="psn_sign_in_failed">Couldn't get your Account ID</string>
+    <string name="psn_sign_in_no_code">Sony didn't return a sign-in code.</string>
     <string name="psn_sign_in_done">Account ID filled in</string>
     <string name="action_try_again">Try again</string>
     <string name="action_psn_sign_in_finish">Finish in Momiji</string>
     <string name="action_psn_sign_in_in_app">No leaf button? Sign in inside Momiji</string>
     <string name="internet_play_sign_in_in_app">Sign in inside Momiji</string>
     <string name="internet_play_sign_in_in_app_summary">If the browser shows no leaf button after signing in</string>
-    <string name="psn_sign_in_not_finished">Sign in first. Then tap the leaf button on the page that says \"redirect\".</string>
+    <string name="psn_sign_in_not_finished">Sign in first. Then tap the leaf button on the page that says "redirect".</string>
     <string name="psn_sign_in_signing_in">Signing in…</string>
-    <string name="psn_sign_in_failed_internet_play">Couldn\'t sign in</string>
+    <string name="psn_sign_in_failed_internet_play">Couldn't sign in</string>
     <string name="action_not_now">Not now</string>
 
     <!-- Shortcuts, the Quick Settings tile and the widget -->
     <string name="shortcut_play_console">Play %s</string>
     <string name="shortcut_console_removed">This console is no longer registered in Momiji</string>
-    <string name="shortcut_pin_failed">The home screen didn\'t take the shortcut</string>
+    <string name="shortcut_pin_failed">The home screen didn't take the shortcut</string>
     <string name="action_add_to_home_screen">Add to home screen</string>
     <string name="tile_open">Open</string>
     <string name="preferences_tile_title">Quick Settings tile</string>
@@ -134,8 +135,8 @@
     <string name="tv_program_description">%s · Select to play</string>
     <string name="connect_host_looking">Looking for %s…</string>
     <string name="connect_host_your_console">your console</string>
-    <string name="connect_host_not_found">%s wasn\'t found. Check that it is on or in rest mode, and on the same network as this device.</string>
-    <string name="connect_host_not_found_psn">To play it away from home, sign in to PlayStation Network in Settings > Play away from home.</string>
+    <string name="connect_host_not_found">%s wasn't found. Check that it is on or in rest mode, and on the same network as this device.</string>
+    <string name="connect_host_not_found_psn">To play it away from home, sign in to PlayStation Network in Settings &gt; Play away from home.</string>
 
     <!-- Playing away from home, through PlayStation Network -->
     <string name="preferences_internet_play_title">Play away from home</string>
@@ -145,18 +146,18 @@
     <string name="internet_play_sign_in">Sign in with Sony</string>
     <string name="internet_play_sign_in_summary">To reach your consoles through PlayStation Network</string>
     <string name="internet_play_signed_in">Signed in</string>
-    <string name="internet_play_signed_in_summary">Your consoles show up on the main screen when they aren\'t on this network.</string>
+    <string name="internet_play_signed_in_summary">Your consoles show up on the main screen when they aren't on this network.</string>
     <string name="internet_play_signed_in_toast">Signed in. Your consoles can now be played away from home.</string>
     <string name="internet_play_sign_out">Sign out</string>
     <string name="internet_play_sign_out_summary">Deletes the sign-in from this device</string>
     <string name="internet_play_sign_out_confirm">Sign out of PlayStation Network? Playing away from home needs a new sign-in afterwards.</string>
     <string name="internet_play_about">How it works</string>
     <string name="internet_play_how_title">Away from home</string>
-    <string name="internet_play_how">The consoles of your PSN account show up on the main screen when they aren\'t on the same network as this device. Momiji then connects to them through PlayStation Network, like the official Remote Play app, and wakes them up from rest mode.</string>
+    <string name="internet_play_how">The consoles of your PSN account show up on the main screen when they aren't on the same network as this device. Momiji then connects to them through PlayStation Network, like the official Remote Play app, and wakes them up from rest mode.</string>
     <string name="internet_play_console_title">On your console</string>
-    <string name="internet_play_console">Turn on Remote Play. For rest mode, also turn on \"Stay connected to the internet\" and \"Enable turning on PS5 from network\" in the power saving settings. A PS4 can only be reached if it is the primary PS4 of your account.</string>
+    <string name="internet_play_console">Turn on Remote Play. For rest mode, also turn on "Stay connected to the internet" and "Enable turning on PS5 from network" in the power saving settings. A PS4 can only be reached if it is the primary PS4 of your account.</string>
     <string name="internet_play_router_title">Your home router</string>
-    <string name="internet_play_router">Turn on UPnP in your router\'s settings. It lets the connection in, which many mobile networks need.</string>
+    <string name="internet_play_router">Turn on UPnP in your router's settings. It lets the connection in, which many mobile networks need.</string>
     <string name="internet_play_privacy_title">Your sign-in</string>
     <string name="internet_play_privacy">The sign-in stays on this device and only goes to Sony, to reach your consoles. Exported settings leave it out, and signing out deletes it.</string>
     <string name="internet_play_sign_in_expired_title">Sign in to PlayStation Network again</string>
@@ -167,11 +168,11 @@
     <string name="psn_connect_creating_session">Connecting to PlayStation Network…</string>
     <string name="psn_connect_waking_console">Reaching your console. From rest mode, this takes a little longer…</string>
     <string name="psn_connect_connecting_console">Connecting to your console…</string>
-    <string name="psn_connect_error_title">Couldn\'t connect through PlayStation Network</string>
+    <string name="psn_connect_error_title">Couldn't connect through PlayStation Network</string>
     <string name="psn_connect_error_sign_in">Sign in to PlayStation Network again to play away from home.</string>
-    <string name="psn_connect_error_psn_unreachable">PlayStation Network couldn\'t be reached. Check this device\'s internet connection.</string>
-    <string name="psn_connect_error_console_no_answer">Your console didn\'t answer. Check that it is on or in rest mode, connected to the internet, and that Remote Play is on. In rest mode, \"Stay connected to the internet\" has to be on too.</string>
-    <string name="psn_connect_error_network_blocked">A direct connection to your console couldn\'t be opened. Turning on UPnP in your home router\'s settings usually fixes this. Otherwise, try another network: some mobile networks and public Wi-Fi block it.</string>
+    <string name="psn_connect_error_psn_unreachable">PlayStation Network couldn't be reached. Check this device's internet connection.</string>
+    <string name="psn_connect_error_console_no_answer">Your console didn't answer. Check that it is on or in rest mode, connected to the internet, and that Remote Play is on. In rest mode, "Stay connected to the internet" has to be on too.</string>
+    <string name="psn_connect_error_network_blocked">A direct connection to your console couldn't be opened. Turning on UPnP in your home router's settings usually fixes this. Otherwise, try another network: some mobile networks and public Wi-Fi block it.</string>
     <string name="psn_connect_error_failed">Something went wrong while connecting.</string>
     <string name="hint_regist_psn_online_id">Online ID (case-sensitive)</string>
     <string name="hint_regist_psn_account_id">Account ID</string>
@@ -203,7 +204,7 @@
     <string name="preferences_logs_title">Session Logs</string>
     <string name="preferences_logs_summary">Collected log files from previous sessions for debugging</string>
     <string name="preferences_export_settings_title">Export Settings</string>
-    <string name="preferences_export_settings_summary">Warning: the file contains your secret Remote Play keys. Don\'t share it.</string>
+    <string name="preferences_export_settings_summary">Warning: the file contains your secret Remote Play keys. Don't share it.</string>
     <string name="preferences_import_settings_title">Import Settings</string>
     <string name="preferences_import_settings_summary">Import Settings from JSON</string>
     <string name="preferences_registered_hosts_summary">Currently registered: %d</string>
@@ -212,7 +213,7 @@
     <string name="preferences_bitrate_title">Bitrate</string>
     <string name="preferences_codec_title">Codec</string>
     <string name="preferences_log_verbose_title">Verbose Logging</string>
-    <string name="preferences_log_verbose_summary">Warning: This logs a LOT! Don\'t enable for regular use.</string>
+    <string name="preferences_log_verbose_summary">Warning: This logs a LOT! Don't enable for regular use.</string>
     <string name="preferences_resolution_title_360p" translatable="false">360p</string>
     <string name="preferences_resolution_title_540p" translatable="false">540p</string>
     <string name="preferences_resolution_title_720p" translatable="false">720p</string>
@@ -243,7 +244,7 @@
     <string name="preferences_debanding_summary">Hides color banding in dark scenes, but adds a little delay</string>
     <string name="preferences_upscaling_title">Super resolution</string>
     <string name="preferences_upscaling_summary">Sharper picture when the screen has more pixels than the stream, such as a 720p stream on a phone or a 4K TV, but adds a little delay</string>
-    <string name="preferences_upscaling_unsupported">Needs OpenGL ES 3.1, which this device doesn\'t have</string>
+    <string name="preferences_upscaling_unsupported">Needs OpenGL ES 3.1, which this device doesn't have</string>
     <string name="preferences_swap_cross_moon_title">Swap face buttons</string>
     <string name="preferences_swap_cross_moon_summary">Cross with Circle and Square with Triangle, for Nintendo-style layouts such as many 8BitDo controllers</string>
     <string name="preferences_controllers_title">Controllers</string>
@@ -264,7 +265,7 @@
     <string name="stick_dead_zone_summary">Ignores small stick movements, for sticks that drift</string>
     <string name="controller_buttons">Buttons</string>
     <string name="controller_reset">Use the default settings</string>
-    <string name="controller_reset_summary">Forget this controller\'s own settings</string>
+    <string name="controller_reset_summary">Forget this controller's own settings</string>
     <string name="controller_reset_confirm">Use the default settings for %s?</string>
     <string name="key_mapping_prompt">Press the button on your controller for %s.</string>
     <string name="action_clear">Clear</string>
@@ -300,7 +301,7 @@
     <string name="preferences_rumble_enabled_title">Rumble</string>
     <string name="preferences_rumble_enabled_summary">Vibrate the connected controller (falls back to the phone when no controller is used)</string>
     <string name="preferences_rumble_device_fallback_title">Rumble on This Device</string>
-    <string name="preferences_rumble_device_fallback_summary">When the controller can\'t vibrate, use this device\'s own motor instead. For handhelds like the Retroid Pocket, whose built-in controller has no motor Android can use</string>
+    <string name="preferences_rumble_device_fallback_summary">When the controller can't vibrate, use this device's own motor instead. For handhelds like the Retroid Pocket, whose built-in controller has no motor Android can use</string>
     <string name="preferences_test_rumble_title">Test Controller Vibration</string>
     <string name="preferences_test_rumble_summary">Vibrate connected controllers and show whether this phone supports their vibration</string>
     <string name="test_rumble_no_controllers">No game controller is connected.</string>
@@ -309,17 +310,17 @@
         <item quantity="one">%d vibration motor</item>
         <item quantity="other">%d vibration motors</item>
     </plurals>
-    <string name="test_rumble_unsupported_note">Controllers without vibration motors exposed by Android cannot vibrate in any app on this phone. This depends on the phone\'s system software and the controller\'s firmware.</string>
-    <string name="rumble_controller_cannot_vibrate">The console sent vibration, but this phone does not expose vibration for %1$s. Turn on Rumble on This Device in Settings to use this device\'s own motor.</string>
+    <string name="test_rumble_unsupported_note">Controllers without vibration motors exposed by Android cannot vibrate in any app on this phone. This depends on the phone's system software and the controller's firmware.</string>
+    <string name="rumble_controller_cannot_vibrate">The console sent vibration, but this phone does not expose vibration for %1$s. Turn on Rumble on This Device in Settings to use this device's own motor.</string>
     <string name="preferences_motion_enabled_title">Motion</string>
-    <string name="preferences_motion_enabled_summary">Use the controller\'s motion sensors (DualSense, DualShock 4), or else the device\'s, for controller motion</string>
+    <string name="preferences_motion_enabled_summary">Use the controller's motion sensors (DualSense, DualShock 4), or else the device's, for controller motion</string>
     <string name="preferences_home_screen_title">Start with the Device</string>
     <string name="preferences_home_screen_summary">Offer Momiji as the home screen, so a TV box starts right into it</string>
     <string name="action_android_settings">Android Settings</string>
     <string name="preferences_dualsense_enabled_title">DualSense Features (PS5)</string>
     <string name="preferences_dualsense_enabled_summary">Adaptive triggers, lightbar and haptics, which are played as vibration. Adaptive triggers need a DualSense and access to its HID device</string>
     <string name="preferences_controller_headphones_title">Headphones on the Controller</string>
-    <string name="preferences_controller_headphones_summary">Play the sound on headphones plugged into a DualSense or DualShock 4 connected by USB. Otherwise it plays on the TV, or the phone\'s speaker</string>
+    <string name="preferences_controller_headphones_summary">Play the sound on headphones plugged into a DualSense or DualShock 4 connected by USB. Otherwise it plays on the TV, or the phone's speaker</string>
     <string name="preferences_touchscreen_touchpad_title">Touchscreen as touchpad</string>
     <string name="preferences_touchscreen_touchpad_summary">Use the stream area as a touchpad</string>
     <string name="preferences_button_haptic_enabled_title">Touch Haptics</string>
@@ -334,12 +335,12 @@
     <string name="feedback_no_email_app">Send your feedback by email to %1$s, or open an issue at %2$s. Thank you!</string>
     <string name="rest_mode_running">Putting %s in rest mode…</string>
     <string name="rest_mode_done">%s is going into rest mode</string>
-    <string name="rest_mode_failed">Couldn\'t put %s in rest mode. Make sure it\'s on and on the same network as this device.</string>
+    <string name="rest_mode_failed">Couldn't put %s in rest mode. Make sure it's on and on the same network as this device.</string>
     <string name="action_register_again">Change PSN account</string>
     <string name="action_remove_registration">Remove registration</string>
     <string name="action_remove">Remove</string>
     <string name="alert_title_remove_registration">Remove the registration of %s?</string>
-    <string name="alert_message_remove_registration">To play on it again, you\'ll have to register it again with a new code from the console.</string>
+    <string name="alert_message_remove_registration">To play on it again, you'll have to register it again with a new code from the console.</string>
     <string name="alert_message_delete_manual_host">Are you sure you want to delete the console entry for %s?</string>
     <string name="action_keep">Keep</string>
     <string name="action_delete">Delete</string>
@@ -365,7 +366,7 @@
     <string name="display_hosts_empty_vpn_info">A VPN is on, which can hide consoles on your home network. Turn it off, or allow local network (LAN) connections in the VPN app.</string>
     <string name="support_info">Momiji is free and open source. If you enjoy it, you can support its development.</string>
     <string name="support_prompt_title">Thanks for playing</string>
-    <string name="support_prompt_text">You\'ve played over 10 hours with Momiji. It\'s free, has no ads, and is made by one developer.</string>
+    <string name="support_prompt_text">You've played over 10 hours with Momiji. It's free, has no ads, and is made by one developer.</string>
     <string name="support_prompt_dismiss">Close</string>
     <string name="action_support">Support Momiji</string>
     <string name="support_url" translatable="false">https://github.com/yazanj082/momiji#support</string>
@@ -399,30 +400,30 @@
 
     <!-- Why a console can't be found or a stream ended -->
     <string name="help_title_console_busy">The console is busy</string>
-    <string name="help_title_couldnt_connect">Couldn\'t connect</string>
+    <string name="help_title_couldnt_connect">Couldn't connect</string>
     <string name="help_title_stream_ended">The stream ended</string>
-    <string name="help_unreachable">Momiji couldn\'t reach the console. Check that it is on or in rest mode, on the same network as this device, and that no VPN is on.</string>
-    <string name="help_rp_in_use">Remote Play is in use on the console, from another device or a session that hasn\'t finished closing. End the other session or wait a moment, then reconnect.</string>
+    <string name="help_unreachable">Momiji couldn't reach the console. Check that it is on or in rest mode, on the same network as this device, and that no VPN is on.</string>
+    <string name="help_rp_in_use">Remote Play is in use on the console, from another device or a session that hasn't finished closing. End the other session or wait a moment, then reconnect.</string>
     <string name="help_rp_crash">Remote Play stopped working on the console. Restart the console, then reconnect.</string>
-    <string name="help_rp_version">The console\'s Remote Play version isn\'t one Momiji knows. Update the console\'s system software, then reconnect.</string>
+    <string name="help_rp_version">The console's Remote Play version isn't one Momiji knows. Update the console's system software, then reconnect.</string>
     <string name="help_refused">The console turned the connection down. Check that Remote Play is on. A console that is just waking up can need a few more seconds.</string>
-    <string name="help_not_allowed">Remote Play isn\'t allowed for the account the console was registered with. On the console, turn on Remote Play while signed in to that account, or register again with the account you play on: Change PSN account, in the console\'s menu.</string>
-    <string name="help_register_again">The console doesn\'t accept this registration anymore. Register it again: Change PSN account, in the console\'s menu.</string>
-    <string name="help_request_unknown">The console didn\'t accept the connection. Check that Remote Play is on and that the console\'s system software is up to date, then reconnect.</string>
-    <string name="help_network">The connection to the console broke off while starting. Check that this device and the console are on the same network, that no VPN is on, and that the Wi-Fi isn\'t a guest network that keeps devices apart.</string>
-    <string name="help_weak_network">The stream couldn\'t keep up, probably because the network is too weak. Move closer to the router, use 5 GHz Wi-Fi or a cable for the console, or choose Smooth quality.</string>
+    <string name="help_not_allowed">Remote Play isn't allowed for the account the console was registered with. On the console, turn on Remote Play while signed in to that account, or register again with the account you play on: Change PSN account, in the console's menu.</string>
+    <string name="help_register_again">The console doesn't accept this registration anymore. Register it again: Change PSN account, in the console's menu.</string>
+    <string name="help_request_unknown">The console didn't accept the connection. Check that Remote Play is on and that the console's system software is up to date, then reconnect.</string>
+    <string name="help_network">The connection to the console broke off while starting. Check that this device and the console are on the same network, that no VPN is on, and that the Wi-Fi isn't a guest network that keeps devices apart.</string>
+    <string name="help_weak_network">The stream couldn't keep up, probably because the network is too weak. Move closer to the router, use 5 GHz Wi-Fi or a cable for the console, or choose Smooth quality.</string>
     <string name="help_console_ended">The console ended the stream. It may have gone into rest mode or been turned off, or someone else used it.</string>
-    <string name="help_psn_regist">Your console didn\'t accept the connection through PlayStation Network. Check that the console is signed in to PlayStation Network with the account you signed in with here, and that Remote Play is on.</string>
+    <string name="help_psn_regist">Your console didn't accept the connection through PlayStation Network. Check that the console is signed in to PlayStation Network with the account you signed in with here, and that Remote Play is on.</string>
     <string name="help_unknown">Something went wrong. Reconnect, and if it keeps happening, restart the console.</string>
     <string name="help_details">Details: %s</string>
-    <string name="help_not_found_title">Can\'t find your console?</string>
+    <string name="help_not_found_title">Can't find your console?</string>
     <string name="help_not_found_action">Console not found?</string>
-    <string name="help_not_found_on">Turn the console on, or put it in rest mode with \"Stay connected to the internet\" on.</string>
+    <string name="help_not_found_on">Turn the console on, or put it in rest mode with "Stay connected to the internet" on.</string>
     <string name="help_not_found_network">Connect this device to the same network as the console. Guest Wi-Fi networks often keep devices apart.</string>
     <string name="help_not_found_vpn">Turn off any VPN on this device, or allow local network connections in it.</string>
-    <string name="help_not_found_remote_play">Turn on Remote Play on the console: on a PS5 in Settings > System > Remote Play, on a PS4 in Settings > Remote Play Connection Settings.</string>
-    <string name="help_not_found_ip">Still not found? Add the console by its IP address, which it shows in Settings > Network > Connection Status.</string>
-    <string name="help_not_found_away">Away from home? Sign in to PlayStation Network in Settings > Play away from home.</string>
+    <string name="help_not_found_remote_play">Turn on Remote Play on the console: on a PS5 in Settings &gt; System &gt; Remote Play, on a PS4 in Settings &gt; Remote Play Connection Settings.</string>
+    <string name="help_not_found_ip">Still not found? Add the console by its IP address, which it shows in Settings &gt; Network &gt; Connection Status.</string>
+    <string name="help_not_found_away">Away from home? Sign in to PlayStation Network in Settings &gt; Play away from home.</string>
     <string name="stream_edit_layout">Edit layout</string>
     <string name="layout_editor_reset">Reset</string>
     <string name="layout_editor_done">Done</string>
@@ -431,4 +432,5 @@
     <string name="layout_editor_hide">Hide</string>
     <string name="layout_editor_show">Show</string>
     <string name="layout_editor_rotation">Rotation</string>
+    <string name="layout_editor_fixed_sticks">Fixed analog sticks</string>
 </resources>
