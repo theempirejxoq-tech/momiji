@@ -1,0 +1,455 @@
+diff --git a/android/app/src/main/java/com/metallic/chiaki/stream/StreamActivity.kt b/android/app/src/main/java/com/metallic/chiaki/stream/StreamActivity.kt
+index 04a16ad..d4bd8ca 100644
+--- a/android/app/src/main/java/com/metallic/chiaki/stream/StreamActivity.kt
++++ b/android/app/src/main/java/com/metallic/chiaki/stream/StreamActivity.kt
+@@ -132,6 +132,12 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
+ 			if(!isInPictureInPictureMode)
+ 				showOverlay()
+ 		}
++		binding.editLayoutButton.setOnClickListener {
++			viewModel.setOnScreenControlsEnabled(true)
++			// Closes the overlay, which would otherwise cover the controls
++			toggleOverlay()
++			(supportFragmentManager.findFragmentById(R.id.controlsFragment) as? TouchControlsFragment)?.startLayoutEditing()
++		}
+ 		binding.statsSwitch.isChecked = Preferences(this).streamStatsEnabled
+ 		binding.statsSwitch.setOnCheckedChangeListener { _, isChecked ->
+ 			setStatsVisible(isChecked)
+@@ -564,6 +570,8 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
+ 	{
+ 		super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+ 		Log.i(TAG, "Picture-in-picture: $isInPictureInPictureMode")
++		if(isInPictureInPictureMode)
++			(supportFragmentManager.findFragmentById(R.id.controlsFragment) as? TouchControlsFragment)?.stopLayoutEditing()
+ 		updateSecondScreen()
+ 		// Closing the small window stops the activity first
+ 		if(!isInPictureInPictureMode && lifecycle.currentState == Lifecycle.State.CREATED)
+diff --git a/android/app/src/main/java/com/metallic/chiaki/touchcontrols/AnalogStickView.kt b/android/app/src/main/java/com/metallic/chiaki/touchcontrols/AnalogStickView.kt
+index 0c0a310..218f0fb 100644
+--- a/android/app/src/main/java/com/metallic/chiaki/touchcontrols/AnalogStickView.kt
++++ b/android/app/src/main/java/com/metallic/chiaki/touchcontrols/AnalogStickView.kt
+@@ -18,8 +18,19 @@ class AnalogStickView @JvmOverloads constructor(
+ 	context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
+ ) : View(context, attrs, defStyleAttr)
+ {
+-	val radius: Float
+-	private val handleRadius: Float
++	private val baseRadius: Float
++	private val baseHandleRadius: Float
++
++	/** The size of the stick itself; the area that takes the thumb is the view */
++	var sizeScale = 1f
++		set(value)
++		{
++			field = value
++			invalidate()
++		}
++
++	val radius get() = baseRadius * sizeScale
++	private val handleRadius get() = baseHandleRadius * sizeScale
+ 	private val drawableBase: Drawable?
+ 	private val drawableHandle: Drawable?
+ 
+@@ -48,8 +59,8 @@ class AnalogStickView @JvmOverloads constructor(
+ 	init
+ 	{
+ 		context.theme.obtainStyledAttributes(attrs, R.styleable.AnalogStickView, 0, 0).apply {
+-			radius = getDimension(R.styleable.AnalogStickView_radius, 0f)
+-			handleRadius = getDimension(R.styleable.AnalogStickView_handleRadius, 0f)
++			baseRadius = getDimension(R.styleable.AnalogStickView_radius, 0f)
++			baseHandleRadius = getDimension(R.styleable.AnalogStickView_handleRadius, 0f)
+ 			drawableBase = getDrawable(R.styleable.AnalogStickView_drawableBase)
+ 			drawableHandle = getDrawable(R.styleable.AnalogStickView_drawableHandle)
+ 			recycle()
+diff --git a/android/app/src/main/java/com/metallic/chiaki/touchcontrols/ButtonView.kt b/android/app/src/main/java/com/metallic/chiaki/touchcontrols/ButtonView.kt
+index 4fc59fd..90255f4 100644
+--- a/android/app/src/main/java/com/metallic/chiaki/touchcontrols/ButtonView.kt
++++ b/android/app/src/main/java/com/metallic/chiaki/touchcontrols/ButtonView.kt
+@@ -4,6 +4,7 @@ package com.metallic.chiaki.touchcontrols
+ 
+ import android.content.Context
+ import android.graphics.Canvas
++import android.graphics.Matrix
+ import android.graphics.drawable.Drawable
+ import android.util.AttributeSet
+ import android.util.Log
+@@ -63,15 +64,25 @@ class ButtonView @JvmOverloads constructor(
+ 	 */
+ 	private fun bestFittingTouchView(x: Float, y: Float): View
+ 	{
+-		val loc = locationOnScreen + Vector(x, y)
++		// Compare in the parent's coordinates, which account for buttons having been moved or resized
++		val point = floatArrayOf(x, y)
++		matrix.mapPoints(point)
++		val touch = Vector(point[0] + left, point[1] + top)
+ 		return (parent as? ViewGroup)?.children?.filter {
+-			it is ButtonView
+-		}?.filter {
+-			val pos = it.locationOnScreen
+-			loc.x >= pos.x && loc.x < pos.x + it.width && loc.y >= pos.y && loc.y < pos.y + it.height
+-		}?.sortedBy {
+-			(loc - (it.locationOnScreen + Vector(it.width.toFloat(), it.height.toFloat()) * 0.5f)).lengthSq
+-		}?.firstOrNull() ?: this
++			it is ButtonView && it.containsInParent(touch)
++		}?.minByOrNull {
++			(touch - Vector(it.x + it.width * 0.5f, it.y + it.height * 0.5f)).lengthSq
++		} ?: this
++	}
++
++	private fun View.containsInParent(position: Vector): Boolean
++	{
++		val inverse = Matrix()
++		if(!matrix.invert(inverse))
++			return false
++		val point = floatArrayOf(position.x - left, position.y - top)
++		inverse.mapPoints(point)
++		return point[0] >= 0 && point[0] < width && point[1] >= 0 && point[1] < height
+ 	}
+ 
+ 	/**
+diff --git a/android/app/src/main/java/com/metallic/chiaki/touchcontrols/ControlLayoutStore.kt b/android/app/src/main/java/com/metallic/chiaki/touchcontrols/ControlLayoutStore.kt
+new file mode 100644
+index 0000000..62409db
+--- /dev/null
++++ b/android/app/src/main/java/com/metallic/chiaki/touchcontrols/ControlLayoutStore.kt
+@@ -0,0 +1,27 @@
++// SPDX-License-Identifier: LicenseRef-AGPL-3.0-only-OpenSSL
++
++package com.metallic.chiaki.touchcontrols
++
++import android.content.Context
++
++/** Offsets are fractions of the screen size, so a layout carries over to other sizes */
++data class ControlPlacement(val dx: Float = 0f, val dy: Float = 0f, val scale: Float = 1f)
++
++class ControlLayoutStore(context: Context)
++{
++	private val preferences = context.getSharedPreferences("touch_control_layout", Context.MODE_PRIVATE)
++
++	fun load(key: String) = ControlPlacement(
++		preferences.getFloat("$key.dx", 0f),
++		preferences.getFloat("$key.dy", 0f),
++		preferences.getFloat("$key.scale", 1f))
++
++	fun save(placements: Map<String, ControlPlacement>)
++	{
++		val editor = preferences.edit().clear()
++		placements.forEach { (key, p) ->
++			editor.putFloat("$key.dx", p.dx).putFloat("$key.dy", p.dy).putFloat("$key.scale", p.scale)
++		}
++		editor.apply()
++	}
++}
+diff --git a/android/app/src/main/java/com/metallic/chiaki/touchcontrols/LayoutEditorView.kt b/android/app/src/main/java/com/metallic/chiaki/touchcontrols/LayoutEditorView.kt
+new file mode 100644
+index 0000000..fe0c4b0
+--- /dev/null
++++ b/android/app/src/main/java/com/metallic/chiaki/touchcontrols/LayoutEditorView.kt
+@@ -0,0 +1,164 @@
++// SPDX-License-Identifier: LicenseRef-AGPL-3.0-only-OpenSSL
++
++package com.metallic.chiaki.touchcontrols
++
++import android.annotation.SuppressLint
++import android.content.Context
++import android.graphics.Canvas
++import android.graphics.Color
++import android.graphics.Paint
++import android.graphics.RectF
++import android.view.Gravity
++import android.view.MotionEvent
++import android.view.View
++import android.widget.Button
++import android.widget.FrameLayout
++import android.widget.LinearLayout
++import android.widget.SeekBar
++import com.metallic.chiaki.R
++
++/** Covers the controls while they're edited, so dragging one doesn't press it in the game */
++@SuppressLint("ViewConstructor")
++class LayoutEditorView(
++	context: Context,
++	private val controls: Map<String, View>,
++	private val placements: MutableMap<String, ControlPlacement>,
++	private val applyPlacement: (String, ControlPlacement) -> Unit,
++	onDone: () -> Unit
++) : FrameLayout(context)
++{
++	companion object
++	{
++		private const val SCALE_MIN = 0.5f
++		private const val SCALE_MAX = 2.0f
++		private const val SCALE_STEPS = 30
++	}
++
++	private val density = resources.displayMetrics.density
++	private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
++	private var selected: String? = null
++	private var lastX = 0f
++	private var lastY = 0f
++	private var dragging = false
++
++	private val sizeBar = SeekBar(context).apply {
++		max = SCALE_STEPS
++		isEnabled = false
++		contentDescription = context.getString(R.string.layout_editor_size)
++		setOnSeekBarChangeListener(object: SeekBar.OnSeekBarChangeListener
++		{
++			override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean)
++			{
++				val key = selected ?: return
++				if(fromUser)
++					update(key, placement(key).copy(scale = SCALE_MIN + (SCALE_MAX - SCALE_MIN) * progress / SCALE_STEPS))
++			}
++			override fun onStartTrackingTouch(seekBar: SeekBar) {}
++			override fun onStopTrackingTouch(seekBar: SeekBar) {}
++		})
++	}
++
++	init
++	{
++		setWillNotDraw(false)
++		isClickable = true
++
++		val bar = LinearLayout(context).apply {
++			orientation = LinearLayout.HORIZONTAL
++			gravity = Gravity.CENTER_VERTICAL
++			setBackgroundColor(Color.argb(220, 30, 30, 30))
++			isClickable = true
++		}
++		bar.addView(Button(context).apply {
++			setText(R.string.layout_editor_reset)
++			setOnClickListener {
++				controls.keys.forEach { update(it, ControlPlacement()) }
++				select(null)
++			}
++		})
++		bar.addView(sizeBar, LinearLayout.LayoutParams((180 * density).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT))
++		bar.addView(Button(context).apply {
++			setText(R.string.layout_editor_done)
++			setOnClickListener { onDone() }
++		})
++		addView(bar, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
++	}
++
++	private fun placement(key: String) = placements[key] ?: ControlPlacement()
++
++	private fun update(key: String, placement: ControlPlacement)
++	{
++		placements[key] = placement
++		applyPlacement(key, placement)
++		invalidate()
++	}
++
++	private fun select(key: String?)
++	{
++		selected = key
++		sizeBar.isEnabled = key != null
++		if(key != null)
++			sizeBar.progress = Math.round((placement(key).scale - SCALE_MIN) / (SCALE_MAX - SCALE_MIN) * SCALE_STEPS)
++		invalidate()
++	}
++
++	/** Where a control is on screen, including how it was moved and resized */
++	private fun bounds(view: View) = RectF(0f, 0f, view.width.toFloat(), view.height.toFloat()).also {
++		view.matrix.mapRect(it)
++		it.offset(view.left.toFloat(), view.top.toFloat())
++	}
++
++	@SuppressLint("ClickableViewAccessibility")
++	override fun onTouchEvent(event: MotionEvent): Boolean
++	{
++		when(event.actionMasked)
++		{
++			MotionEvent.ACTION_DOWN ->
++			{
++				// The smallest control wins, as the stick areas are large and lie under others
++				val hit = controls.entries
++					.filter { it.value.visibility == View.VISIBLE && bounds(it.value).contains(event.x, event.y) }
++					.minByOrNull { bounds(it.value).let { r -> r.width() * r.height() } }
++				select(hit?.key)
++				dragging = hit != null
++				lastX = event.x
++				lastY = event.y
++			}
++			MotionEvent.ACTION_MOVE ->
++			{
++				val key = selected
++				val view = controls[key]
++				if(dragging && key != null && view != null && width > 0 && height > 0)
++				{
++					// The center stays on the screen, so a control can't get lost
++					val centerX = bounds(view).centerX()
++					val centerY = bounds(view).centerY()
++					val moveX = (centerX + event.x - lastX).coerceIn(0f, width.toFloat()) - centerX
++					val moveY = (centerY + event.y - lastY).coerceIn(0f, height.toFloat()) - centerY
++					val p = placement(key)
++					update(key, p.copy(dx = p.dx + moveX / width, dy = p.dy + moveY / height))
++					lastX = event.x
++					lastY = event.y
++				}
++			}
++			MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> dragging = false
++		}
++		return true
++	}
++
++	override fun onDraw(canvas: Canvas)
++	{
++		super.onDraw(canvas)
++		controls.forEach { (key, view) ->
++			if(view.visibility != View.VISIBLE)
++				return@forEach
++			val rect = bounds(view)
++			paint.color = if(key == selected) Color.YELLOW else Color.argb(150, 255, 255, 255)
++			paint.strokeWidth = (if(key == selected) 3 else 1) * density
++			canvas.drawRect(rect, paint)
++			// Sticks only draw under a thumb, so show their size here
++			if(view is AnalogStickView)
++				canvas.drawCircle(rect.centerX(), rect.centerY(), view.radius, paint)
++		}
++	}
++}
+diff --git a/android/app/src/main/java/com/metallic/chiaki/touchcontrols/TouchControlsFragment.kt b/android/app/src/main/java/com/metallic/chiaki/touchcontrols/TouchControlsFragment.kt
+index 3365f17..f66f916 100644
+--- a/android/app/src/main/java/com/metallic/chiaki/touchcontrols/TouchControlsFragment.kt
++++ b/android/app/src/main/java/com/metallic/chiaki/touchcontrols/TouchControlsFragment.kt
+@@ -40,6 +40,9 @@ abstract class TouchControlsFragment : Fragment()
+ 
+ 	/** A double tap beside the controls */
+ 	var onBackgroundDoubleTap: (() -> Unit)? = null
++
++	abstract fun startLayoutEditing()
++	abstract fun stopLayoutEditing()
+ }
+ 
+ class DefaultTouchControlsFragment : TouchControlsFragment()
+@@ -47,6 +50,67 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
+ 	private var _binding: FragmentControlsBinding? = null
+ 	private val binding get() = _binding!!
+ 
++	private lateinit var layoutStore: ControlLayoutStore
++	private val placements = mutableMapOf<String, ControlPlacement>()
++	private var editor: LayoutEditorView? = null
++
++	/** The keys are saved with the layout, so they must not change */
++	private val movableControls get() = mapOf(
++		"dpad" to binding.dpadView,
++		"face" to binding.faceButtonsLayout,
++		"left_stick" to binding.leftAnalogStickView,
++		"right_stick" to binding.rightAnalogStickView,
++		"touchpad" to binding.touchpadView,
++		"l1" to binding.l1ButtonView,
++		"l2" to binding.l2ButtonView,
++		"l3" to binding.l3ButtonView,
++		"r1" to binding.r1ButtonView,
++		"r2" to binding.r2ButtonView,
++		"r3" to binding.r3ButtonView,
++		"share" to binding.shareButtonView,
++		"options" to binding.optionsButtonView,
++		"ps" to binding.psButtonView)
++
++	private fun applyPlacement(key: String, placement: ControlPlacement)
++	{
++		val view = movableControls[key] ?: return
++		val root = binding.root
++		view.translationX = placement.dx * root.width
++		view.translationY = placement.dy * root.height
++		if(view is AnalogStickView)
++			view.sizeScale = placement.scale
++		else
++		{
++			view.scaleX = placement.scale
++			view.scaleY = placement.scale
++		}
++	}
++
++	private fun applyLayout() = placements.forEach { (key, placement) -> applyPlacement(key, placement) }
++
++	override fun startLayoutEditing()
++	{
++		if(editor != null || _binding == null)
++			return
++		val view = LayoutEditorView(requireContext(), movableControls, placements, this::applyPlacement, this::stopLayoutEditing)
++		editor = view
++		binding.root.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
++	}
++
++	override fun stopLayoutEditing()
++	{
++		val view = editor ?: return
++		editor = null
++		binding.root.removeView(view)
++		layoutStore.save(placements)
++	}
++
++	override fun onDestroyView()
++	{
++		editor = null
++		super.onDestroyView()
++	}
++
+ 	override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+ 		FragmentControlsBinding.inflate(inflater, container, false).let {
+ 			_binding = it
+@@ -59,6 +123,11 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
+ 	override fun onViewCreated(view: View, savedInstanceState: Bundle?)
+ 	{
+ 		super.onViewCreated(view, savedInstanceState)
++		layoutStore = ControlLayoutStore(view.context)
++		movableControls.keys.forEach { placements[it] = layoutStore.load(it) }
++		// Offsets depend on the screen size, which changes with rotation and split screen
++		binding.root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyLayout() }
++
+ 		binding.controlsBackgroundView.onDoubleTap = { onBackgroundDoubleTap?.invoke() }
+ 		binding.dpadView.stateChangeCallback = this::dpadStateChanged
+ 		binding.crossButtonView.buttonPressedCallback = buttonStateChanged(ControllerState.BUTTON_CROSS)
+diff --git a/android/app/src/main/res/layout/activity_stream.xml b/android/app/src/main/res/layout/activity_stream.xml
+index 3a7da7d..87d2603 100644
+--- a/android/app/src/main/res/layout/activity_stream.xml
++++ b/android/app/src/main/res/layout/activity_stream.xml
+@@ -146,6 +146,18 @@
+                 android:textColor="@color/stream_text"/>
+ 
+ 
++            <com.google.android.material.button.MaterialButton
++                style="@style/Widget.MaterialComponents.Button.TextButton"
++                android:id="@+id/editLayoutButton"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_marginStart="8dp"
++                android:layout_marginBottom="4dp"
++                android:text="@string/stream_edit_layout"
++                android:textColor="@color/stream_text"
++                app:layout_constraintStart_toStartOf="parent"
++                app:layout_constraintBottom_toTopOf="@id/onScreenControlsSwitch"/>
++
+             <com.google.android.material.button.MaterialButtonToggleGroup
+                 android:id="@+id/displayModeToggle"
+                 android:layout_width="wrap_content"
+diff --git a/android/app/src/main/res/values-ar/strings.xml b/android/app/src/main/res/values-ar/strings.xml
+index 77d9bc5..832c1c1 100644
+--- a/android/app/src/main/res/values-ar/strings.xml
++++ b/android/app/src/main/res/values-ar/strings.xml
+@@ -381,4 +381,8 @@
+     <string name="help_not_found_remote_play">فعّل اللعب عن بُعد على جهاز الألعاب: على PS5 من الإعدادات ← النظام ← اللعب عن بُعد، وعلى PS4 من الإعدادات ← إعدادات اتصال اللعب عن بُعد.</string>
+     <string name="help_not_found_ip">ألم يظهر بعد؟ أضف جهاز الألعاب بعنوان IP الخاص به، الذي يظهر على جهاز الألعاب في الإعدادات ← الشبكة ← حالة الاتصال.</string>
+     <string name="help_not_found_away">خارج المنزل؟ سجّل الدخول إلى PlayStation Network من الإعدادات ← اللعب خارج المنزل.</string>
++    <string name="stream_edit_layout">تعديل التخطيط</string>
++    <string name="layout_editor_reset">إعادة ضبط</string>
++    <string name="layout_editor_done">تم</string>
++    <string name="layout_editor_size">حجم الزر</string>
+ </resources>
+diff --git a/android/app/src/main/res/values/strings.xml b/android/app/src/main/res/values/strings.xml
+index 0838e35..821bc42 100644
+--- a/android/app/src/main/res/values/strings.xml
++++ b/android/app/src/main/res/values/strings.xml
+@@ -423,4 +423,8 @@
+     <string name="help_not_found_remote_play">Turn on Remote Play on the console: on a PS5 in Settings > System > Remote Play, on a PS4 in Settings > Remote Play Connection Settings.</string>
+     <string name="help_not_found_ip">Still not found? Add the console by its IP address, which it shows in Settings > Network > Connection Status.</string>
+     <string name="help_not_found_away">Away from home? Sign in to PlayStation Network in Settings > Play away from home.</string>
++    <string name="stream_edit_layout">Edit layout</string>
++    <string name="layout_editor_reset">Reset</string>
++    <string name="layout_editor_done">Done</string>
++    <string name="layout_editor_size">Control size</string>
+ </resources>
