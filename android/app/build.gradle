@@ -29,7 +29,7 @@ android {
         applicationId "io.github.yazanj082.momiji"
         minSdk 24
         targetSdk 36
-        versionCode 31
+        versionCode 32
         versionName "1.1.9"
         externalNativeBuild {
             cmake {

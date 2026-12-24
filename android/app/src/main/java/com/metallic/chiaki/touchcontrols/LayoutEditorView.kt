@@ -4,6 +4,7 @@ package com.metallic.chiaki.touchcontrols
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -44,6 +45,12 @@ class LayoutEditorView(
 	private var lastY = 0f
 	private var dragging = false
 
+	private val selectionButtons = linkedMapOf(
+		"cross" to selectorButton("cross", "X"),
+		"circle" to selectorButton("circle", "○"),
+		"triangle" to selectorButton("triangle", "△"),
+		"square" to selectorButton("square", "□"))
+
 	private val sizeBar = slider(SCALE_STEPS, R.string.layout_editor_size) { progress ->
 		val key = selected ?: return@slider
 		update(key, placement(key).copy(scale = SCALE_MIN + (SCALE_MAX - SCALE_MIN) * progress / SCALE_STEPS))
@@ -78,6 +85,12 @@ class LayoutEditorView(
 		})
 	}
 
+	private fun selectorButton(key: String, label: String) = Button(context).apply {
+		text = label
+		isAllCaps = false
+		setOnClickListener { select(key) }
+	}
+
 	private fun row() = LinearLayout(context).apply {
 		orientation = LinearLayout.HORIZONTAL
 		gravity = Gravity.CENTER
@@ -102,6 +115,13 @@ class LayoutEditorView(
 			setBackgroundColor(Color.argb(220, 30, 30, 30))
 			isClickable = true
 		}
+		panel.addView(row().apply {
+			selectionButtons.values.forEach { button ->
+				addView(button, LinearLayout.LayoutParams((48 * density).toInt(), (48 * density).toInt()).apply {
+					setMargins((4 * density).toInt(), 0, (4 * density).toInt(), 0)
+				})
+			}
+		})
 		panel.addView(labelledRow(R.string.layout_editor_size, sizeBar))
 		panel.addView(labelledRow(R.string.layout_editor_opacity, opacityBar))
 		panel.addView(row().apply {
@@ -140,6 +160,12 @@ class LayoutEditorView(
 		opacityBar.progress = Math.round((current.opacity - OPACITY_MIN) / (1f - OPACITY_MIN) * OPACITY_STEPS)
 		hideButton.isEnabled = key != null
 		hideButton.setText(if(current.hidden) R.string.layout_editor_show else R.string.layout_editor_hide)
+		selectionButtons.forEach { (buttonKey, button) ->
+			val isSelected = buttonKey == key
+			button.isSelected = isSelected
+			button.setBackgroundTintList(ColorStateList.valueOf(if(isSelected) Color.YELLOW else Color.DKGRAY))
+			button.setTextColor(if(isSelected) Color.BLACK else Color.WHITE)
+		}
 		invalidate()
 	}
 
