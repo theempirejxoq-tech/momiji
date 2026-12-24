@@ -6,6 +6,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Add Momiji's latest updates
+        run: |
+          git config user.name build
+          git config user.email build@localhost
+          git pull --no-rebase --no-edit https://github.com/yazanj082/momiji main
 
       - name: Get the libraries the app needs
         run: git submodule update --init --recursive third-party android/app/src/main/cpp/oboe
@@ -20,6 +28,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y protobuf-compiler python3-protobuf
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "ndk;26.1.10909125" "cmake;3.22.1" > /dev/null
+
+      # The same key every time, so a new build installs over the old one
+      - name: Set up the signing key
+        env:
+          SIGNING_KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
+        run: |
+          if [ -z "$SIGNING_KEYSTORE" ]; then
+            echo "::error::Add the SIGNING_KEYSTORE secret first"
+            exit 1
+          fi
+          mkdir -p "$HOME/.android"
+          echo "$SIGNING_KEYSTORE" | base64 -d > "$HOME/.android/debug.keystore"
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
 
       - name: Build
         working-directory: android
