@@ -9,24 +9,35 @@ data class ControlPlacement(val dx: Float = 0f, val dy: Float = 0f, val scale: F
 
 class ControlLayoutStore(context: Context)
 {
-	private val preferences = context.getSharedPreferences("touch_control_layout", Context.MODE_PRIVATE)
+    private val preferences = context.getSharedPreferences("touch_control_layout", Context.MODE_PRIVATE)
 
-	fun load(key: String) = ControlPlacement(
-		preferences.getFloat("$key.dx", 0f),
-		preferences.getFloat("$key.dy", 0f),
-		preferences.getFloat("$key.scale", 1f),
-		preferences.getFloat("$key.opacity", 1f),
-		preferences.getBoolean("$key.hidden", false),
-		preferences.getFloat("$key.rotation", 0f))
+    // Kept separate because save() clears the layout preferences.
+    private val options = context.getSharedPreferences("touch_control_options", Context.MODE_PRIVATE)
 
-	fun save(placements: Map<String, ControlPlacement>)
-	{
-		val editor = preferences.edit().clear()
-		placements.forEach { (key, p) ->
-			editor.putFloat("$key.dx", p.dx).putFloat("$key.dy", p.dy).putFloat("$key.scale", p.scale)
-			editor.putFloat("$key.opacity", p.opacity).putBoolean("$key.hidden", p.hidden)
-			editor.putFloat("$key.rotation", p.rotation)
-		}
-		editor.apply()
-	}
+    fun load(key: String) = ControlPlacement(
+        preferences.getFloat("$key.dx", 0f),
+        preferences.getFloat("$key.dy", 0f),
+        preferences.getFloat("$key.scale", 1f),
+        preferences.getFloat("$key.opacity", 1f),
+        preferences.getBoolean("$key.hidden", false),
+        preferences.getFloat("$key.rotation", 0f))
+
+    fun save(placements: Map<String, ControlPlacement>)
+    {
+        val editor = preferences.edit().clear()
+        placements.forEach { (key, p) ->
+            editor.putFloat("$key.dx", p.dx).putFloat("$key.dy", p.dy).putFloat("$key.scale", p.scale)
+            editor.putFloat("$key.opacity", p.opacity).putBoolean("$key.hidden", p.hidden)
+            editor.putFloat("$key.rotation", p.rotation)
+        }
+        editor.apply()
+    }
+
+    fun loadFixedSticks(): Boolean =
+        options.getBoolean("fixed_analog_sticks", false)
+
+    fun saveFixedSticks(enabled: Boolean)
+    {
+        options.edit().putBoolean("fixed_analog_sticks", enabled).apply()
+    }
 }
