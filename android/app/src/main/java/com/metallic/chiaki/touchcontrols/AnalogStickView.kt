@@ -41,6 +41,15 @@ class AnalogStickView @JvmOverloads constructor(
             invalidate()
         }
 
+    /**
+     * Only with fixedPosition: the stick starts in the middle wherever the thumb lands,
+     * and moves by how far the thumb has slid from there.
+     */
+    var startCentered = false
+
+    /** Where the thumb movement is measured from */
+    private var origin: Vector? = null
+
     /** Above 1, full tilt takes less thumb movement; below 1, more */
     var sensitivity = 1f
 
@@ -116,6 +125,7 @@ class AnalogStickView @JvmOverloads constructor(
         if(position == null)
         {
             center = null
+            origin = null
             state = Vector(0f, 0f)
             handlePosition = Vector(0f, 0f)
             invalidate()
@@ -129,7 +139,10 @@ class AnalogStickView @JvmOverloads constructor(
 
         this.center = center
 
-        val dir = position - center
+        val origin = this.origin ?: if(fixedPosition && startCentered) position else center
+        this.origin = origin
+
+        val dir = position - origin
         val length = dir.length
         if(length > 0)
         {

@@ -30,6 +30,8 @@ class LayoutEditorView(
     private val applyPlacement: (String, ControlPlacement) -> Unit,
     fixedSticksInitially: Boolean,
     onFixedSticksChanged: (Boolean) -> Unit,
+    centeredSticksInitially: Boolean,
+    onCenteredSticksChanged: (Boolean) -> Unit,
     onDone: () -> Unit
 ) : FrameLayout(context)
 {
@@ -60,12 +62,24 @@ class LayoutEditorView(
         "triangle" to selectorButton("triangle", "△"),
         "square" to selectorButton("square", "□"))
 
+    /** Only does something while the sticks are fixed */
+    private val centeredSticksCheckBox = CheckBox(context).apply {
+        text = context.getString(R.string.layout_editor_centered_sticks)
+        setTextColor(Color.WHITE)
+        isChecked = centeredSticksInitially
+        isEnabled = fixedSticksInitially
+        setOnCheckedChangeListener { _, checked ->
+            onCenteredSticksChanged(checked)
+        }
+    }
+
     private val fixedSticksCheckBox = CheckBox(context).apply {
         text = context.getString(R.string.layout_editor_fixed_sticks)
         setTextColor(Color.WHITE)
         isChecked = fixedSticksInitially
         setOnCheckedChangeListener { _, checked ->
             onFixedSticksChanged(checked)
+            centeredSticksCheckBox.isEnabled = checked
         }
     }
 
@@ -162,7 +176,11 @@ class LayoutEditorView(
             }
         })
 
-        panel.addView(fixedSticksCheckBox)
+        // Side by side, so the panel gets no taller
+        panel.addView(row().apply {
+            addView(fixedSticksCheckBox)
+            addView(centeredSticksCheckBox)
+        })
         panel.addView(labelledRow(R.string.layout_editor_size, sizeBar))
         panel.addView(labelledRow(R.string.layout_editor_opacity, opacityBar))
         // Rotation and sensitivity share a place, so the panel still fits a phone held sideways

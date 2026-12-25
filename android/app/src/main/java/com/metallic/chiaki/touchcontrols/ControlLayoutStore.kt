@@ -42,4 +42,12 @@ class ControlLayoutStore(context: Context)
     {
         options.edit().putBoolean("fixed_analog_sticks", enabled).apply()
     }
+
+    fun loadCenteredSticks(): Boolean =
+        options.getBoolean("centered_analog_sticks", false)
+
+    fun saveCenteredSticks(enabled: Boolean)
+    {
+        options.edit().putBoolean("centered_analog_sticks", enabled).apply()
+    }
 }

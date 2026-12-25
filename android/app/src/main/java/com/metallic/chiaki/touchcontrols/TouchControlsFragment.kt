@@ -56,6 +56,7 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
     private var editor: LayoutEditorView? = null
 
     private var fixedSticks = false
+    private var centeredSticks = false
 
     /** The keys are saved with the layout, so they must not change */
     private val movableControls get() = mapOf(
@@ -82,6 +83,13 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
         fixedSticks = enabled
         binding.leftAnalogStickView.fixedPosition = enabled
         binding.rightAnalogStickView.fixedPosition = enabled
+    }
+
+    private fun applyCenteredSticks(enabled: Boolean)
+    {
+        centeredSticks = enabled
+        binding.leftAnalogStickView.startCentered = enabled
+        binding.rightAnalogStickView.startCentered = enabled
     }
 
     private fun applyPlacement(key: String, placement: ControlPlacement)
@@ -128,6 +136,11 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
             { enabled ->
                 applyFixedSticks(enabled)
                 layoutStore.saveFixedSticks(enabled)
+            },
+            centeredSticks,
+            { enabled ->
+                applyCenteredSticks(enabled)
+                layoutStore.saveCenteredSticks(enabled)
             },
             this::stopLayoutEditing
         )
@@ -184,6 +197,7 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 
         // Restore the fixed-stick preference for both sticks.
         applyFixedSticks(layoutStore.loadFixedSticks())
+        applyCenteredSticks(layoutStore.loadCenteredSticks())
 
         binding.root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             applyLayout()
